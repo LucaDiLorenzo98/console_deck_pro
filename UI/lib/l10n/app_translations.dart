@@ -57,6 +57,10 @@ class AppKeys {
   static const String alertNotConfiguredButton = 'alert.notConfigured.button';
   static const String alertBackendDownTitle = 'alert.backendDown.title';
   static const String alertBackendDownText = 'alert.backendDown.text';
+  static const String alertPortErrorTitle = 'alert.portError.title';
+  static const String alertPortErrorText = 'alert.portError.text';
+  static const String alertNoDataTitle = 'alert.noData.title';
+  static const String alertNoDataText = 'alert.noData.text';
 
   // Settings Links
   static const String visitWebsite = 'visit_website';
@@ -142,6 +146,12 @@ class AppStrings {
       AppKeys.alertNotConfiguredText:
           'Serial port not configured. Please select a port to connect to the device.',
       AppKeys.alertNotConfiguredButton: 'Open Settings',
+      AppKeys.alertPortErrorTitle: 'Cannot open the serial port',
+      AppKeys.alertPortErrorText:
+          'The backend is running but cannot open the selected port, so the deck shows "Waiting for PC data". Close any program that may be using it (Arduino IDE serial monitor, a browser tab used for flashing, a second backend) or pick the right port in Settings.',
+      AppKeys.alertNoDataTitle: 'No data from the deck',
+      AppKeys.alertNoDataText:
+          'The selected port is open but the deck is not sending anything. It is probably the wrong port (after flashing the COM number can change): pick the Console Deck PRO port in Settings.',
       AppKeys.alertBackendDownTitle: 'Backend not running',
       AppKeys.alertBackendDownText:
           'The Console Deck PRO backend is not running. It normally starts by itself when you sign in to Windows: sign out and back in, or start console_deck_pro.exe from the installation folder (usually C:\\Program Files\\Console Deck PRO).',
@@ -226,6 +236,12 @@ class AppStrings {
       AppKeys.alertNotConfiguredText:
           'Porta seriale non configurata. Seleziona un porto per connetterti al dispositivo.',
       AppKeys.alertNotConfiguredButton: 'Apri Impostazioni',
+      AppKeys.alertPortErrorTitle: 'Impossibile aprire la porta seriale',
+      AppKeys.alertPortErrorText:
+          'Il backend è in esecuzione ma non riesce ad aprire la porta selezionata, quindi il deck mostra "Waiting for PC data". Chiudi i programmi che potrebbero usarla (monitor seriale di Arduino IDE, scheda del browser usata per il flash, un secondo backend) oppure scegli la porta giusta nelle Impostazioni.',
+      AppKeys.alertNoDataTitle: 'Nessun dato dal deck',
+      AppKeys.alertNoDataText:
+          'La porta selezionata è aperta ma il deck non invia nulla. Probabilmente è la porta sbagliata (dopo il flash il numero COM può cambiare): scegli la porta del Console Deck PRO nelle Impostazioni.',
       AppKeys.alertBackendDownTitle: 'Backend non in esecuzione',
       AppKeys.alertBackendDownText:
           'Il backend di Console Deck PRO non è in esecuzione. Di norma si avvia da solo all\'accesso a Windows: esci e rientra, oppure avvia console_deck_pro.exe dalla cartella di installazione (di solito C:\\Program Files\\Console Deck PRO).',
@@ -311,6 +327,12 @@ class AppStrings {
       AppKeys.alertNotConfiguredText:
           'Puerto serie no configurado. Seleccione un puerto para conectarse al dispositivo.',
       AppKeys.alertNotConfiguredButton: 'Abrir Configuración',
+      AppKeys.alertPortErrorTitle: 'No se puede abrir el puerto serie',
+      AppKeys.alertPortErrorText:
+          'El backend está en ejecución pero no puede abrir el puerto seleccionado, por eso el deck muestra "Waiting for PC data". Cierra los programas que puedan estar usándolo (monitor serie de Arduino IDE, la pestaña del navegador usada para flashear, un segundo backend) o elige el puerto correcto en Configuración.',
+      AppKeys.alertNoDataTitle: 'Sin datos del deck',
+      AppKeys.alertNoDataText:
+          'El puerto seleccionado está abierto pero el deck no envía nada. Probablemente es el puerto equivocado (tras flashear el número COM puede cambiar): elige el puerto del Console Deck PRO en Configuración.',
       AppKeys.alertBackendDownTitle: 'Backend no está en ejecución',
       AppKeys.alertBackendDownText:
           'El backend de Console Deck PRO no está en ejecución. Normalmente se inicia solo al iniciar sesión en Windows: cierra sesión y vuelve a entrar, o inicia console_deck_pro.exe desde la carpeta de instalación (normalmente C:\\Program Files\\Console Deck PRO).',
@@ -397,6 +419,12 @@ class AppStrings {
       AppKeys.alertNotConfiguredText:
           'Port série non configuré. Veuillez sélectionner un port pour vous connecter à l\'appareil.',
       AppKeys.alertNotConfiguredButton: 'Ouvrir les Paramètres',
+      AppKeys.alertPortErrorTitle: 'Impossible d\'ouvrir le port série',
+      AppKeys.alertPortErrorText:
+          'Le backend est démarré mais ne peut pas ouvrir le port sélectionné, le deck affiche donc "Waiting for PC data". Fermez les programmes qui l\'utilisent peut-être (moniteur série de l\'Arduino IDE, onglet du navigateur utilisé pour le flash, un second backend) ou choisissez le bon port dans les Paramètres.',
+      AppKeys.alertNoDataTitle: 'Aucune donnée du deck',
+      AppKeys.alertNoDataText:
+          'Le port sélectionné est ouvert mais le deck n\'envoie rien. C\'est probablement le mauvais port (le numéro COM peut changer après un flash) : choisissez le port du Console Deck PRO dans les Paramètres.',
       AppKeys.alertBackendDownTitle: 'Backend non démarré',
       AppKeys.alertBackendDownText:
           'Le backend de Console Deck PRO n\'est pas en cours d\'exécution. Il démarre normalement tout seul à l\'ouverture de session Windows : déconnectez-vous puis reconnectez-vous, ou lancez console_deck_pro.exe depuis le dossier d\'installation (généralement C:\\Program Files\\Console Deck PRO).',
@@ -483,6 +511,12 @@ class AppStrings {
       AppKeys.alertNotConfiguredText:
           'Serieller Port nicht konfiguriert. Bitte wählen Sie einen Port aus, um eine Verbindung zum Gerät herzustellen.',
       AppKeys.alertNotConfiguredButton: 'Einstellungen öffnen',
+      AppKeys.alertPortErrorTitle: 'Serieller Port kann nicht geöffnet werden',
+      AppKeys.alertPortErrorText:
+          'Das Backend läuft, kann den gewählten Port aber nicht öffnen, daher zeigt das Deck "Waiting for PC data". Schließe Programme, die ihn verwenden könnten (serieller Monitor der Arduino IDE, Browser-Tab zum Flashen, ein zweites Backend), oder wähle in den Einstellungen den richtigen Port.',
+      AppKeys.alertNoDataTitle: 'Keine Daten vom Deck',
+      AppKeys.alertNoDataText:
+          'Der gewählte Port ist geöffnet, aber das Deck sendet nichts. Wahrscheinlich ist es der falsche Port (nach dem Flashen kann sich die COM-Nummer ändern): wähle in den Einstellungen den Port des Console Deck PRO.',
       AppKeys.alertBackendDownTitle: 'Backend läuft nicht',
       AppKeys.alertBackendDownText:
           'Das Console Deck PRO Backend läuft nicht. Normalerweise startet es automatisch bei der Windows-Anmeldung: Melde dich ab und wieder an oder starte console_deck_pro.exe aus dem Installationsordner (normalerweise C:\\Program Files\\Console Deck PRO).',
@@ -563,6 +597,12 @@ class AppStrings {
       AppKeys.configPromptButton: '前往设置',
       AppKeys.alertNotConfiguredText: '串行端口未配置。请选择一个端口以连接到设备。',
       AppKeys.alertNotConfiguredButton: '打开设置',
+      AppKeys.alertPortErrorTitle: '无法打开串行端口',
+      AppKeys.alertPortErrorText:
+          '后端正在运行，但无法打开所选端口，因此设备显示 "Waiting for PC data"。请关闭可能占用该端口的程序（Arduino IDE 串口监视器、用于烧录的浏览器标签页、第二个后端），或在设置中选择正确的端口。',
+      AppKeys.alertNoDataTitle: '设备没有数据',
+      AppKeys.alertNoDataText:
+          '所选端口已打开，但设备没有发送任何数据。可能选错了端口（烧录后 COM 编号可能会变化）：请在设置中选择 Console Deck PRO 的端口。',
       AppKeys.alertBackendDownTitle: '后端未运行',
       AppKeys.alertBackendDownText:
           'Console Deck PRO 后端未运行。它通常会在登录 Windows 时自动启动：请注销后重新登录，或从安装文件夹（通常为 C:\\Program Files\\Console Deck PRO）启动 console_deck_pro.exe。',
@@ -644,6 +684,12 @@ class AppStrings {
       AppKeys.alertNotConfiguredText:
           'シリアルポートが設定されていません。デバイスに接続するポートを選択してください。',
       AppKeys.alertNotConfiguredButton: '設定を開く',
+      AppKeys.alertPortErrorTitle: 'シリアルポートを開けません',
+      AppKeys.alertPortErrorText:
+          'バックエンドは起動していますが、選択したポートを開けないため、デバイスに "Waiting for PC data" と表示されます。ポートを使用している可能性のあるプログラム（Arduino IDE のシリアルモニター、書き込みに使ったブラウザーのタブ、2つ目のバックエンド）を閉じるか、設定で正しいポートを選択してください。',
+      AppKeys.alertNoDataTitle: 'デバイスからデータがありません',
+      AppKeys.alertNoDataText:
+          '選択したポートは開いていますが、デバイスから何も送信されていません。ポートが間違っている可能性があります（書き込み後に COM 番号が変わることがあります）。設定で Console Deck PRO のポートを選択してください。',
       AppKeys.alertBackendDownTitle: 'バックエンドが起動していません',
       AppKeys.alertBackendDownText:
           'Console Deck PRO のバックエンドが起動していません。通常は Windows へのサインイン時に自動で起動します。サインアウトして再度サインインするか、インストールフォルダー（通常は C:\\Program Files\\Console Deck PRO）から console_deck_pro.exe を起動してください。',

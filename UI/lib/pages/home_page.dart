@@ -9,11 +9,13 @@ import '../widgets/hotkey_input_field.dart';
 
 class HomePage extends StatefulWidget {
   final BackendStatus status;
+  final String? serialDetail;
   final VoidCallback onGoToSettings;
 
   const HomePage({
     super.key,
     required this.status,
+    this.serialDetail,
     required this.onGoToSettings,
   });
 
@@ -743,6 +745,68 @@ class _HomePageState extends State<HomePage> {
                   ),
                 ],
               ),
+            ),
+          ],
+        ),
+      );
+    }
+    if (widget.status == BackendStatus.portError ||
+        widget.status == BackendStatus.noDeviceData) {
+      final isPortError = widget.status == BackendStatus.portError;
+      final scheme = Theme.of(context).colorScheme;
+      final detail = widget.serialDetail;
+      return Container(
+        width: double.infinity,
+        color: scheme.errorContainer,
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.usb_off, color: scheme.onErrorContainer),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    AppStrings.get(
+                        locale,
+                        isPortError
+                            ? AppKeys.alertPortErrorTitle
+                            : AppKeys.alertNoDataTitle),
+                    style: TextStyle(
+                      color: scheme.onErrorContainer,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    AppStrings.get(
+                        locale,
+                        isPortError
+                            ? AppKeys.alertPortErrorText
+                            : AppKeys.alertNoDataText),
+                    style: TextStyle(color: scheme.onErrorContainer),
+                  ),
+                  if (detail != null && detail.isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    SelectableText(
+                      detail,
+                      style: TextStyle(
+                        color: scheme.onErrorContainer,
+                        fontFamily: 'monospace',
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(width: 16),
+            ElevatedButton(
+              onPressed: widget.onGoToSettings,
+              child: Text(
+                  AppStrings.get(locale, AppKeys.alertNotConfiguredButton)),
             ),
           ],
         ),
