@@ -413,6 +413,15 @@ ANALOG_ABSOLUTE_DEADBAND = 2
 app = FastAPI()
 config_data = None
 config_updated_event = Event() # Used to signal the main thread to reload the config
+# Whether the serial port is actually open, reported to the UI by /status.
+# A configured port is not enough: when the port cannot be opened (held by the
+# Arduino IDE serial monitor or a web flasher, wrong COM number after a
+# re-flash) the deck keeps showing "WAITING FOR PC DATA" and, without this,
+# the UI would still say everything is fine.
+# last_rx: when the deck last sent anything. The firmware writes a status line
+# every few milliseconds, so an open port with no data means it is not the deck
+# (wrong COM port, e.g. a Bluetooth one) or the firmware is not running.
+serial_state = {"connected": False, "error": None, "last_rx": 0.0, "connected_at": 0.0}
 
 @app.post("/reload")
 def reload_config_endpoint():
@@ -446,7 +455,19 @@ def get_backend_status():
     cfg = cfg if isinstance(cfg, dict) else {}
     serial_cfg = cfg.get("serial", {})
     port = serial_cfg.get("port") if isinstance(serial_cfg, dict) else None
-    return {"running": True, "configured": bool(port), "port": port}
+    return {
+        "running": True,
+        "configured": bool(port),
+        "port": port,
+        "version": APP_VERSION,
+        "serial_connected": serial_state["connected"],
+        "serial_error": serial_state["error"],
+        # True only after a grace period, so the UI does not flash a warning
+        # while the board is still resetting after the port was opened.
+        "device_silent": serial_state["connected"]
+        and time.monotonic() - serial_state["connected_at"] > 5
+        and time.monotonic() - serial_state["last_rx"] > 3,
+    }
 
 
 def run_server():
@@ -1206,6 +1227,7 @@ def main():
 
             # STATE 1: Port is not configured. Wait for the signal or a timeout.
             if not port:
+                serial_state.update(connected=False, error=None)
                 if not waiting_for_port_logged:
                     log.info("Serial port not configured. Waiting for selection in the UI...")
                     waiting_for_port_logged = True
@@ -1224,7 +1246,9 @@ def main():
                 time.sleep(2) # Wait for connection to settle
                 log.info("Connected to device!")
                 connect_fail_logged = False
+                serial_state.update(connected=True, error=None, last_rx=0.0, connected_at=time.monotonic())
             except serial.SerialException as e:
+                serial_state.update(connected=False, error=f"{port}: {e}")
                 # Logged once per outage: retries are frequent and would fill the log.
                 if not connect_fail_logged:
                     log.error(f"Failed to connect to serial port '{port}': {e}")
@@ -1240,6 +1264,7 @@ def main():
 
             # --- This is the main device loop ---
             run_device_loop(ser)
+            serial_state.update(connected=False, error=None)
 
             # If the loop exits (e.g., device disconnect), inform the user and wait before retrying.
             log.info("Device disconnected. Waiting for reconnection or configuration change...")
@@ -1249,6 +1274,7 @@ def main():
             log.info("Exiting...")
             break
         except Exception as e:
+            serial_state.update(connected=False)
             log.error(f"An unexpected error occurred in the main loop: {e}", exc_info=True)
             log.info("Restarting main loop in 10 seconds...")
             time.sleep(10)
@@ -1282,6 +1308,9 @@ def run_device_loop(ser):
     stats_interval_s = 0.5
     next_stats_time = time.monotonic()
     consecutive_errors = 0
+    loop_started = time.monotonic()
+    serial_state.update(last_rx=0.0, connected_at=loop_started)
+    silence_logged = False
 
     try:
         while True:  # This loop will run as long as the device is connected
@@ -1304,6 +1333,7 @@ def run_device_loop(ser):
                 # sliders/volume jump and fired phantom button presses.
                 chunk = ser.read(ser.in_waiting or 1)
                 if chunk:
+                    serial_state["last_rx"] = time.monotonic()
                     rx_buffer.extend(chunk)
                     *complete_lines, rest = rx_buffer.split(b"\n")
                     rx_buffer = bytearray(rest)
@@ -1330,6 +1360,14 @@ def run_device_loop(ser):
                         )
 
                 now = time.monotonic()
+                if (not silence_logged and serial_state["last_rx"] == 0.0
+                        and now - loop_started > 5):
+                    log.warning(
+                        f"No data received from {ser.port} in 5 seconds. "
+                        "Is this the Console Deck PRO port, with its firmware flashed? "
+                        "Pick another port in the UI if not."
+                    )
+                    silence_logged = True
                 if now >= next_stats_time:
                     snap = telemetry.get_snapshot()
                     cpu = snap["cpu"]

@@ -10,7 +10,15 @@ import 'services/config_service.dart';
 import 'services/feature_flags_service.dart';
 import 'package:http/http.dart' as http;
 
-enum BackendStatus { connected, notConfigured, backendDown }
+enum BackendStatus {
+  connected,
+  notConfigured,
+  backendDown,
+  // Backend running and port configured, but the port cannot be opened.
+  portError,
+  // Port open, but nothing arrives from it: probably not the deck.
+  noDeviceData,
+}
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -22,6 +30,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _selectedIndex = 0;
   BackendStatus _status = BackendStatus.backendDown;
+  String? _serialDetail;
   Timer? _statusTimer;
   bool _isCheckingBackend = false;
   bool _skinCreatorEnabled = false;
@@ -111,6 +120,7 @@ class _HomeScreenState extends State<HomeScreen> {
     }
     _isCheckingBackend = true;
     BackendStatus newStatus = _status;
+    String? newDetail;
 
     try {
       final response = await http
@@ -120,8 +130,19 @@ class _HomeScreenState extends State<HomeScreen> {
       if (response.statusCode == 200) {
         final body = jsonDecode(response.body) as Map<String, dynamic>;
         final isConfigured = body['configured'] == true;
-        newStatus =
-            isConfigured ? BackendStatus.connected : BackendStatus.notConfigured;
+        final serialError = body['serial_error'];
+        if (!isConfigured) {
+          newStatus = BackendStatus.notConfigured;
+        } else if (serialError is String && serialError.isNotEmpty) {
+          // Older backends do not send these fields: they stay "connected".
+          newStatus = BackendStatus.portError;
+          newDetail = serialError;
+        } else if (body['device_silent'] == true) {
+          newStatus = BackendStatus.noDeviceData;
+          newDetail = body['port']?.toString();
+        } else {
+          newStatus = BackendStatus.connected;
+        }
       } else if (response.statusCode == 404) {
         // Backward compatibility with older backend versions.
         final fallback = await http
@@ -146,9 +167,10 @@ class _HomeScreenState extends State<HomeScreen> {
       _isCheckingBackend = false;
     }
 
-    if (mounted && newStatus != _status) {
+    if (mounted && (newStatus != _status || newDetail != _serialDetail)) {
       setState(() {
         _status = newStatus;
+        _serialDetail = newDetail;
       });
     }
 
@@ -204,6 +226,7 @@ class _HomeScreenState extends State<HomeScreen> {
               children: [
                 HomePage(
                   status: _status,
+                  serialDetail: _serialDetail,
                   onGoToSettings: () => _navigateTo(3),
                 ),
                 ..._persistentPages,
